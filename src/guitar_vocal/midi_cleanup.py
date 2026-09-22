@@ -78,13 +78,65 @@ def _make_monophonic(
     return [note for note in result if note.end - note.start >= min_duration_s]
 
 
+def _stabilize_octaves(
+    notes: list[pretty_midi.Note], *, low_pitch: int, high_pitch: int
+) -> list[pretty_midi.Note]:
+    """Correct likely octave errors while preserving plausible melodic leaps."""
+    if not notes:
+        return notes
+
+    previous_pitch = notes[0].pitch
+    for note in notes[1:]:
+        original_jump = abs(note.pitch - previous_pitch)
+        candidates = [
+            pitch
+            for pitch in range(note.pitch - 36, note.pitch + 37, 12)
+            if low_pitch <= pitch <= high_pitch
+        ]
+        closest = min(candidates, key=lambda pitch: abs(pitch - previous_pitch))
+        if original_jump >= 10 and abs(closest - previous_pitch) <= 7:
+            note.pitch = closest
+        previous_pitch = note.pitch
+    return notes
+
+
+def _smooth_short_wiggles(
+    notes: list[pretty_midi.Note], *, max_wiggle_s: float = 0.16
+) -> list[pretty_midi.Note]:
+    """Collapse brief A-B-A semitone artifacts caused by vocal vibrato."""
+    if len(notes) < 3:
+        return notes
+
+    result: list[pretty_midi.Note] = []
+    index = 0
+    while index < len(notes):
+        if 0 < index < len(notes) - 1:
+            previous = result[-1]
+            current = notes[index]
+            following = notes[index + 1]
+            if (
+                previous.pitch == following.pitch
+                and abs(current.pitch - previous.pitch) <= 2
+                and current.end - current.start <= max_wiggle_s
+                and current.start - previous.end <= 0.04
+                and following.start - current.end <= 0.04
+            ):
+                previous.end = following.end
+                previous.velocity = max(previous.velocity, current.velocity, following.velocity)
+                index += 2
+                continue
+        result.append(notes[index])
+        index += 1
+    return result
+
+
 def clean_midi(
     source: Path,
     destination: Path,
     *,
     style: str = "nylon",
-    min_note_ms: int = 70,
-    min_velocity: int = 18,
+    min_note_ms: int = 100,
+    min_velocity: int = 22,
     low_pitch: int = 40,
     high_pitch: int = 88,
     merge_gap_ms: int = 80,
@@ -98,13 +150,11 @@ def clean_midi(
     removed_short = 0
     removed_quiet = 0
     candidates: list[pretty_midi.Note] = []
-    pitch_bends: list[pretty_midi.PitchBend] = []
     min_duration_s = min_note_ms / 1000.0
 
     for instrument in midi.instruments:
         if instrument.is_drum:
             continue
-        pitch_bends.extend(instrument.pitch_bends)
         for note in instrument.notes:
             if note.end - note.start < min_duration_s:
                 removed_short += 1
@@ -119,6 +169,12 @@ def clean_midi(
         merge_gap_s=merge_gap_ms / 1000.0,
         min_duration_s=min_duration_s,
     )
+    cleaned_notes = _stabilize_octaves(
+        cleaned_notes,
+        low_pitch=low_pitch,
+        high_pitch=high_pitch,
+    )
+    cleaned_notes = _smooth_short_wiggles(cleaned_notes)
     if not cleaned_notes:
         raise ValueError("No usable melody notes remained after MIDI cleanup")
 
@@ -129,9 +185,10 @@ def clean_midi(
         name=f"Guitar Vocal ({style})",
     )
     guitar.notes = cleaned_notes
-    if pitch_bends:
-        last_end = cleaned_notes[-1].end
-        guitar.pitch_bends = [bend for bend in pitch_bends if bend.time <= last_end]
+    # Raw vocal pitch bends contain thousands of vibrato samples and make a
+    # plucked-guitar SoundFont warble unnaturally. V1 intentionally renders
+    # stable fretted pitches instead of copying that automation.
+    guitar.pitch_bends = []
     output.instruments.append(guitar)
     destination.parent.mkdir(parents=True, exist_ok=True)
     output.write(str(destination))

@@ -102,6 +102,7 @@ The end-to-end test uses original synthetic audio generated locally. It executes
 
 - Dense harmonies, multiple singers, heavy reverb, screaming, rap, and separator leakage can confuse melody extraction.
 - Basic Pitch can miss notes, add artifacts, or choose the wrong octave.
+- The cleanup favors stable fretted pitches over copying dense vocal vibrato automation.
 - SoundFont synthesis does not recreate human fret choice, picking, slides, hammer-ons, or muting.
 - Long tracks can take several minutes and use significant memory.
 - Demucs and Basic Pitch model/framework compatibility is the reason V1 pins Python 3.11.

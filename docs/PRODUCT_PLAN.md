@@ -88,7 +88,7 @@ Basic Pitch can interpret breaths, vocal vibrato, consonants, harmonics, and sep
 4. merge near-adjacent repeated notes;
 5. resolve overlaps into a single melody line, preferring stronger simultaneous events;
 6. trim transitions so adjacent melody notes do not overlap;
-7. preserve useful pitch bends where they remain compatible with the cleaned track;
+7. discard dense raw vocal pitch-bend automation that makes fretted guitar samples warble unnaturally;
 8. set the General MIDI instrument program for the requested guitar style; and
 9. scale velocities into a useful, non-flat guitar response.
 

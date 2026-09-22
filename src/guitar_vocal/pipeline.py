@@ -231,7 +231,12 @@ class Pipeline:
                 "-i",
                 str(source),
                 "-af",
-                "loudnorm=I=-16:TP=-1.5:LRA=11",
+                (
+                    "highpass=f=70,lowpass=f=9500,"
+                    "acompressor=threshold=-18dB:ratio=2:attack=15:release=120,"
+                    "aecho=0.8:0.35:38|92:0.10|0.05,"
+                    "loudnorm=I=-16:TP=-1.5:LRA=11"
+                ),
                 "-codec:a",
                 "libmp3lame",
                 "-q:a",
