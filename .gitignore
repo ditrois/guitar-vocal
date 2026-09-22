@@ -1,0 +1,11 @@
+.DS_Store
+.coverage
+.pytest_cache/
+.venv/
+__pycache__/
+*.egg-info/
+*.py[cod]
+*.debug/
+*.mp3
+*.wav
+*.sf2

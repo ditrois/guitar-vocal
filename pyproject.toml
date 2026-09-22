@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "guitar-vocal"
+version = "0.1.0"
+description = "Render an isolated vocal melody as a guitar MP3"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = {text = "MIT"}
+authors = [{name = "ditrois"}]
+dependencies = [
+  "click>=8.1,<9",
+  "platformdirs>=4.3,<5",
+  "pretty-midi>=0.2.10,<0.3",
+]
+
+[project.optional-dependencies]
+pipeline = [
+  "basic-pitch==0.4.0",
+  "demucs==4.1.0",
+  "setuptools>=70,<81",
+  "yt-dlp>=2025.1.15",
+]
+dev = [
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<8",
+]
+
+[project.scripts]
+guitar-vocal = "guitar_vocal.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/guitar_vocal"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+markers = [
+  "e2e: requires installed production audio dependencies and model downloads",
+]
