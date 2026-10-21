@@ -1,0 +1,29 @@
+name: Validate issue ownership handoff
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Issue ownership contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate gated legacy issue caller
+        run: |
+          ruby -ryaml -e '
+            path = ".github/workflows/add-to-project.yml"
+            source = YAML.safe_load(File.read(path), aliases: true)
+            events = source["on"] || source[true]
+            abort "Issue caller must not gain PR triggers" unless events.keys == ["issues"]
+            source.fetch("jobs").each_value do |job|
+              abort "Missing web ownership gate" unless job.fetch("if", "").include?("vars.ISSUE_AUTOMATION_OWNER != '\''property-web'\''")
+            end
+            Dir[".github/workflows/*.{yml,yaml}"].each { |file| YAML.safe_load(File.read(file), aliases: true) }
+          '
