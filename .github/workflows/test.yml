@@ -13,6 +13,7 @@ jobs:
   changes:
     name: Detect relevant changes
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       contents: read
     outputs:
@@ -40,7 +41,7 @@ jobs:
             end
           '
       - id: scope
-        uses: ditrois/.github/.github/actions/ci-scope@11cbc6979dfe012770b1f188bf2c6a31c7474685
+        uses: ditrois/.github/.github/actions/ci-scope@96de145a058876dcbab07bb74da954be410ed163
         with:
           mode: generic
 
@@ -48,6 +49,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -61,6 +63,7 @@ jobs:
     if: always()
     needs: [changes, unit]
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions: {}
     steps:
       - uses: ditrois/.github/.github/actions/ci-gate@11cbc6979dfe012770b1f188bf2c6a31c7474685
