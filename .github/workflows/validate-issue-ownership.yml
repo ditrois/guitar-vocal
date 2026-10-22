@@ -15,15 +15,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Validate gated legacy issue caller
+      - name: Keep retired issue workflows absent
         run: |
           ruby -ryaml -e '
-            path = ".github/workflows/add-to-project.yml"
-            source = YAML.safe_load(File.read(path), aliases: true)
-            events = source["on"] || source[true]
-            abort "Issue caller must not gain PR triggers" unless events.keys == ["issues"]
-            source.fetch("jobs").each_value do |job|
-              abort "Missing web ownership gate" unless job.fetch("if", "").include?("vars.ISSUE_AUTOMATION_OWNER != '\''property-web'\''")
+            retired = %w[add-to-project.yml issue-intake.yml issue-maintenance.yml stale-issues.yml drift-detector.yml weekly-autopost-health-audit.yml]
+            retired.each do |name|
+              abort "Retired issue workflow restored: #{name}" if File.exist?(".github/workflows/#{name}")
             end
-            Dir[".github/workflows/*.{yml,yaml}"].each { |file| YAML.safe_load(File.read(file), aliases: true) }
+            Dir[".github/workflows/*.{yml,yaml}"].each do |file|
+              source = YAML.safe_load(File.read(file), aliases: true)
+              events = source["on"] || source[true]
+              abort "Missing workflow triggers: #{file}" unless events.is_a?(Hash)
+              abort "Issue events belong to the web: #{file}" unless (events.keys & %w[issues issue_comment]).empty?
+              source.fetch("jobs").each_value do |job|
+                uses = job.fetch("uses", "")
+                abort "Retired issue reusable referenced: #{file}" if uses.match?(%r{ditrois/\.github/\.github/workflows/(add-to-project|issue-intake)\.ya?ml@})
+              end
+            end
           '
