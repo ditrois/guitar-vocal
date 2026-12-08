@@ -15,7 +15,7 @@ concurrency:
 jobs:
   changes:
     name: Detect relevant changes
-    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
+    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.actor == 'nyomanjyotisa' || github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
     timeout-minutes: 3
     permissions:
       contents: read
@@ -61,7 +61,7 @@ jobs:
   unit:
     needs: changes
     if: needs.changes.outputs.run == 'true'
-    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
+    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.actor == 'nyomanjyotisa' || github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -82,7 +82,7 @@ jobs:
     name: CI gate
     if: always()
     needs: [changes, unit]
-    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
+    runs-on: ${{ github.repository == 'ditrois/guitar-vocal' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.actor == 'nyomanjyotisa' || github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
     timeout-minutes: 3
     permissions: {}
     steps:

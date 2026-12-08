@@ -22,10 +22,13 @@ test('all selected CI jobs use isolated runner only for trusted private code', (
     const expression = blocks.get(name)?.match(/^\s+runs-on: \$\{\{ (.+) \}\}$/m)?.[1];
     assert.ok(expression, name + ' must have explicit guarded routing');
     assert.equal(evaluate(expression, base), 'ditrois-ci-ovh', name);
+    const knownOwner = structuredClone(base);
+    knownOwner.event.pull_request.author_association = 'CONTRIBUTOR';
+    assert.equal(evaluate(expression, knownOwner), 'ditrois-ci-ovh', name+' explicit trusted actor');
     for (const change of [
       g=>{g.event.repository.private=false;},
       g=>{g.event.pull_request.head.repo.full_name='untrusted/fork';},
-      g=>{g.event.pull_request.author_association='CONTRIBUTOR';},
+      g=>{g.event.pull_request.author_association='CONTRIBUTOR';g.actor='outside-user';},
       g=>{g.repository='untrusted/other';},
       g=>{g.event_name='workflow_dispatch';},
       g=>{g.event_name='pull_request_target';},
