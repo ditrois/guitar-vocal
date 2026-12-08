@@ -36,7 +36,8 @@ environments = [
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 # Basic Pitch 0.4's Linux metadata predates patched TensorFlow/Keras. Its
-# SavedModel inference API is used without Keras model deserialization.
+# The Linux inference path explicitly selects its bundled TFLite model, not
+# the legacy SavedModel with obsolete optimizer state or Keras deserialization.
 # uv is mandatory for the pipeline extra so this override is never ignored.
 # resampy 0.4.2 imports pkg_resources, removed from patched setuptools.
 override-dependencies = [

@@ -22,6 +22,12 @@ from .midi_cleanup import CleanupStats, clean_midi
 SUPPORTED_STYLES = ("nylon", "steel", "jazz", "clean")
 
 
+def pitch_model_suffix() -> str:
+    # The legacy SavedModel contains optimizer state that modern TensorFlow
+    # cannot restore. Use the inference-only models shipped by Basic Pitch.
+    return "coreml" if sys.platform == "darwin" else "tflite"
+
+
 def is_url(value: str) -> bool:
     parsed = urlparse(value)
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
@@ -186,13 +192,14 @@ class Pipeline:
     def _transcribe(self, vocals: Path, work: Path) -> Path:
         self._say("Extracting vocal melody with Basic Pitch...")
         try:
-            from basic_pitch import ICASSP_2022_MODEL_PATH
+            from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
             from basic_pitch.inference import predict
         except Exception as exc:  # pragma: no cover - environment-specific import failure
             raise GuitarVocalError(f"Basic Pitch could not start: {exc}") from exc
 
         try:
-            _, midi_data, _ = predict(str(vocals), ICASSP_2022_MODEL_PATH)
+            model_path = build_icassp_2022_model_path(FilenameSuffix[pitch_model_suffix()])
+            _, midi_data, _ = predict(str(vocals), model_path)
         except Exception as exc:
             raise GuitarVocalError(f"Basic Pitch transcription failed: {exc}") from exc
         raw_midi = work / "melody-raw.mid"

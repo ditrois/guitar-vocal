@@ -12,7 +12,9 @@ the pipeline does not apply our dependency overrides and is unsupported.
 The Linux TensorFlow override replaces Basic Pitch 0.4's obsolete upper bound;
 the resampy override removes its dependency on deleted `pkg_resources` APIs
 without downgrading setuptools to a vulnerable version.
-macOS uses its CoreML backend. Run the real synthetic pipeline test after any
+macOS explicitly uses its CoreML backend, and Linux uses the inference-only
+TFLite artifact through patched TensorFlow (not legacy SavedModel restoration).
+Run the real synthetic pipeline test after any
 audio/model dependency change. Never downgrade to an affected ML runtime just
 to make a model load.
 
