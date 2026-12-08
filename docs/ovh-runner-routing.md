@@ -22,3 +22,5 @@ manual/scheduled events. A local routing pass is not proof of application tests,
 production activation, successful business automation or physical device checks;
 record the actual GitHub job and deployment result separately. Do not dispatch
 state-changing manual workflows merely to test their runner routing.
+
+The preinstalled system Python 3.11 has no global `python` or pip command. Always create a fresh venv in `RUNNER_TEMP` and add its bin directory to `GITHUB_PATH` before dependency installation. Do not install pip globally or bypass externally managed Python protections.
