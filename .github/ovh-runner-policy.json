@@ -1,0 +1,21 @@
+{
+  "repository": "ditrois/guitar-vocal",
+  "branch": "main",
+  "jobs": [
+    {
+      "path": ".github/workflows/test.yml",
+      "job": "changes",
+      "runner": "ditrois-ci-ovh"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "job": "unit",
+      "runner": "ditrois-ci-ovh"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "job": "ci-gate",
+      "runner": "ditrois-ci-ovh"
+    }
+  ]
+}
