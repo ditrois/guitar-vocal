@@ -1,4 +1,5 @@
 from pathlib import Path
+import importlib.util
 import shutil
 import subprocess
 
@@ -10,10 +11,16 @@ from generate_permitted_fixture import generate
 
 
 @pytest.mark.e2e
-def test_real_pipeline_produces_audible_mp3(tmp_path: Path) -> None:
+@pytest.mark.parametrize("backend", ["native", "tflite"])
+def test_real_pipeline_produces_audible_mp3(tmp_path: Path, backend, monkeypatch) -> None:
     required = ["ffmpeg", "ffprobe", "fluidsynth"]
     if any(shutil.which(command) is None for command in required) or not default_soundfont().is_file():
         pytest.skip("production audio dependencies are not installed")
+
+    if backend == "tflite":
+        if importlib.util.find_spec("tensorflow") is None:
+            pytest.skip("TensorFlow is required to verify the Linux TFLite backend")
+        monkeypatch.setattr("guitar_vocal.pipeline.pitch_model_suffix", lambda: "tflite")
 
     fixture = tmp_path / "Original Test Melody.wav"
     output = tmp_path / "result.mp3"

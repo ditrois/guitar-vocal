@@ -3,7 +3,14 @@ from pathlib import Path
 import pytest
 
 from guitar_vocal.errors import GuitarVocalError
-from guitar_vocal.pipeline import Pipeline, PipelineOptions, is_url, safe_song_name
+from guitar_vocal.pipeline import Pipeline, PipelineOptions, is_url, safe_song_name, pitch_model_suffix
+
+
+@pytest.mark.parametrize("platform,expected", [("darwin", "coreml"), ("linux", "tflite")])
+def test_explicit_inference_model_selection(platform, expected, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setattr("guitar_vocal.pipeline.sys", SimpleNamespace(platform=platform))
+    assert pitch_model_suffix() == expected
 
 
 def test_url_detection() -> None:
