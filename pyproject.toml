@@ -20,13 +20,38 @@ dependencies = [
 pipeline = [
   "basic-pitch==0.4.0",
   "demucs==4.1.0",
-  "setuptools>=70,<81",
   "yt-dlp>=2025.1.15",
 ]
 dev = [
-  "pytest>=8.3,<9",
+  "pytest>=9.2,<10",
   "pytest-cov>=6,<8",
+  "pip-audit==2.10.1",
 ]
+
+[tool.uv]
+# V1 supports Apple Silicon macOS and x86_64 Linux. Intel macOS forces an
+# obsolete Torch dependency and is not a supported processing environment.
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# Basic Pitch 0.4's Linux metadata predates patched TensorFlow/Keras. Its
+# SavedModel inference API is used without Keras model deserialization.
+# uv is mandatory for the pipeline extra so this override is never ignored.
+# resampy 0.4.2 imports pkg_resources, removed from patched setuptools.
+override-dependencies = [
+  "tensorflow>=2.22.0; sys_platform != 'darwin'",
+  "resampy>=0.4.3",
+]
+constraint-dependencies = ["torch>=2.15.0", "keras>=3.16.0", "setuptools>=84.2.1"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [project.scripts]
 guitar-vocal = "guitar_vocal.cli:main"

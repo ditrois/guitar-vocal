@@ -29,7 +29,14 @@ source .venv/bin/activate
 guitar-vocal --check
 ```
 
-The setup script uses uv's managed Python 3.11 runtime, installs FFmpeg and FluidSynth through Homebrew when missing, installs the Python/ML dependencies, and downloads a checksum-verified GeneralUser GS SoundFont. The SoundFont is stored in `~/Library/Application Support/guitar-vocal/GeneralUser.sf2`.
+The setup script uses uv's managed Python 3.11 runtime, installs FFmpeg and FluidSynth through Homebrew when missing, installs the exact Python/ML versions in `uv.lock`, and downloads a checksum-verified GeneralUser GS SoundFont. The SoundFont is stored in `~/Library/Application Support/guitar-vocal/GeneralUser.sf2`.
+
+Use `uv sync --locked --extra pipeline --extra dev` for the full environment.
+Do not install the pipeline with plain `pip install .[pipeline]`: Basic Pitch's
+old Linux TensorFlow bound needs the documented, tested uv override in this
+project. The supported platforms are Apple Silicon macOS and x86_64 Linux;
+Intel macOS is unsupported because it forces obsolete Torch packages. Linux
+uses the official PyTorch CPU wheels; CUDA/GPU support is not part of V1.
 
 ## Usage
 
@@ -91,12 +98,22 @@ These files help distinguish source-separation errors from transcription or guit
 
 ```bash
 source .venv/bin/activate
+uv lock --check
+uv sync --locked --extra dev
 pytest -m "not e2e"
+python scripts/audit_dependencies.py
+uv sync --locked --extra pipeline --extra dev
 python tests/generate_permitted_fixture.py
 pytest -m e2e -s
 ```
 
 The end-to-end test uses original synthetic audio generated locally. It executes the real FFmpeg, Demucs, Basic Pitch, MIDI cleanup, FluidSynth, and MP3 export stages. No copyrighted song fixture is committed.
+
+The dependency audit checks **every registry package** in the lock, including
+optional/platform-specific ML dependencies, and fails on advisories or scanner
+errors. It does not ignore advisories. The model pipeline downloads trusted
+upstream models on first use; do not load third-party/untrusted checkpoints.
+See [security policy](SECURITY.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Known limitations
 

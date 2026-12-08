@@ -6,6 +6,11 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
+if [ "$(uname -m)" != "arm64" ]; then
+  echo "This setup supports Apple Silicon only; Intel macOS is not supported." >&2
+  exit 1
+fi
+
 if ! command -v brew >/dev/null 2>&1; then
   echo "Homebrew is required: https://brew.sh" >&2
   exit 1
@@ -31,7 +36,7 @@ if [ -x .venv/bin/python ] && .venv/bin/python -c 'import platform, sys; raise S
 else
   uv venv --python 3.11 --managed-python --clear .venv
 fi
-uv pip install --python .venv/bin/python -e '.[pipeline,dev]'
+uv sync --locked --extra pipeline --extra dev
 
 soundfont_dir="$HOME/Library/Application Support/guitar-vocal"
 soundfont_path="$soundfont_dir/GeneralUser.sf2"
